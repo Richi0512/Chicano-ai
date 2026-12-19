@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>CHICANO TATTOO AI</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chicano AI"><meta name="theme-color" content="#0a0a0a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0a0a0a;--card:#151515;--line:#2a2a2a;--tx:#f2f2f2;--mut:#8d8d8d;--gold:#c9a24b}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;max-width:720px;padding:16px}
+h1{font:600 20px/1.2 Georgia,serif;letter-spacing:.18em;color:var(--gold);margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.08em}
+textarea,select,input{width:100%;background:#0d0d0d;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+textarea{min-height:84px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:16px;font-weight:600;margin-top:10px}
+.btn.pri{background:var(--gold);color:#000}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.view{background:#000;border:1px solid var(--line);border-radius:12px;min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.view img{width:100%;height:auto;display:block}
+.ph{color:#555;font-size:14px;padding:30px;text-align:center}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.thumbs img{height:64px;border-radius:8px;border:2px solid var(--line)}
+.thumbs img.on{border-color:var(--gold)}
+.note{font-size:13px;color:var(--mut);line-height:1.5;margin-top:8px;word-break:break-word}
+details summary{color:var(--gold);font-size:14px;padding:4px 0}
+.hide{display:none}
+</style></head><body>
+<h1>CHICANO TATTOO AI</h1>
+<div class="sub">Aus Stichworten zum fertigen Tattoo-Bild</div>
+
+<div class="card">
+ <label>Stichworte</label>
+ <textarea id="kw" placeholder="betende Hände, Frau mit Träne, Rosen, Taschenuhr, Schriftzug Familia"></textarea>
+ <label>Referenzfotos: Personen oder Gegenstände (bis 4)</label>
+ <input type="file" id="ref" accept="image/*" multiple>
+ <div class="thumbs" id="rt"></div>
+ <p class="note" id="rn"></p>
+ <div class="row">
+  <div><label>Stil</label><select id="style">
+   <option>Classic Chicano Black and Grey</option><option>Realistic Chicano</option><option>Fine Line Chicano</option><option>Lettering und Script</option><option>Religious Chicano</option><option>Oldschool Chicano</option><option>Modern Chicano</option><option>Dark Chicano</option><option>Blackwork</option></select></div>
+  <div><label>Körperstelle</label><select id="body">
+   <option data-s="1024x1536">Unterarm</option><option data-s="1024x1536">Full Sleeve</option><option data-s="1024x1536">Oberarm</option><option data-s="1024x1536">Brust</option><option data-s="1024x1536">Rücken</option><option data-s="1024x1536">Wade</option><option data-s="1024x1536">Oberschenkel</option><option data-s="1024x1024">Hand</option><option data-s="1024x1024">Nacken</option></select></div>
+ </div>
+ <label>Hintergrund</label><select id="bg"><option value="auto">Automatisch (wechselt jedes Mal)</option><option value="0">Wolken und Lichtstrahlen</option><option value="1">Rauch und Nebel</option><option value="2">Ornamente und Barock</option><option value="3">Stadt bei Nacht</option><option value="4">Kirche und Friedhof</option><option value="5">Rosenranken mit Dornen</option><option value="6">Dunkler Verlauf</option><option value="7">Lowrider-Straßenszene</option><option value="8">Wüste mit Palmen</option><option value="9">Weißer Hintergrund</option></select>
+ <label>Detailgrad</label><select id="dt"><option value="0">Einfach (leicht zu tätowieren)</option><option value="1">Mittel</option><option value="2">Detailliert</option></select>
+ <button class="btn pri" id="gen">Bild erzeugen</button>
+ <p class="note" id="st"></p>
+</div>
+
+<div class="card">
+ <div class="view" id="view"><div class="ph">Hier erscheint dein Bild</div></div>
+ <button class="btn pri hide" id="save">Auf iPhone speichern</button>
+ <div class="thumbs" id="th"></div>
+ <p class="note" id="sn"></p>
+</div>
+
+<div class="card">
+ <details><summary>Einstellungen (Schlüssel, Modell)</summary>
+  <label>API-Endpoint</label><input type="text" id="ep" value="https://api.openai.com/v1/images/generations">
+  <label>Modell</label><input type="text" id="mdl" value="gpt-image-2.6-sunburst">
+  <label>API-Schlüssel</label><input type="password" id="key" placeholder="sk-...">
+  <button class="btn" id="tst">Verbindung testen</button>
+  <label>Prompt (wird automatisch erstellt, du kannst ihn ändern)</label>
+  <textarea id="pr" style="min-height:140px"></textarea>
+ </details>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var STY={"Classic Chicano Black and Grey":"classic Chicano black and grey, bold contour lines with a few smooth gray wash shadows",
+"Realistic Chicano":"Chicano portrait style, illustrated with confident linework, realistic proportions but no photographic texture",
+"Fine Line Chicano":"fine line Chicano, delicate single-needle lines, minimal shading",
+"Lettering und Script":"Chicano old English and script lettering, bold readable letterforms, flourishes",
+"Religious Chicano":"religious Chicano imagery, Virgin Mary, praying hands, rosary, clouds and rays of light",
+"Oldschool Chicano":"oldschool Chicano flash, bold outlines, limited tonal range, street art feel",
+"Modern Chicano":"modern Chicano, clean high contrast rendering, balanced negative space",
+"Dark Chicano":"dark Chicano, heavy shadows, skulls, moody chiaroscuro lighting","Blackwork":"blackwork Chicano tattoo, solid black fills, bold line work, hatching and dotwork for shading, pure black ink only"};
+function buildPrompt(){
+ var kw=$('kw').value.trim();if(!kw)return '';
+ var bgv=$('bg').value,bi,bw=$('style').value==='Blackwork';
+ if(bgv==='auto'){do{bi=Math.floor(Math.random()*BGS.length)}while(bi===lastBg&&BGS.length>1)}else bi=+bgv;
+ lastBg=bi;
+ var comp=COMPS[Math.floor(Math.random()*COMPS.length)];
+ var ref=refs.length?" Use the attached reference photo(s) as the basis: keep each person's face recognizable and include the depicted objects accurately, but redraw them as a simplified clean line illustration in tattoo flash style, not photorealistic, and blend them harmoniously into the composition.":"";
+ return "Tattoo design, "+STY[$('style').value]+". Subject: "+kw+"."+ref+" Single unified composition, "+comp+", motifs blending into each other with smooth transitions, one consistent light source, clear focal point, readable lettering, shaped for placement on: "+$('body').value+". Background: "+BGS[bi]+(+$('dt').value<2?" (kept simple, low in detail, not distracting)":"")+". "+(bw?BWDET:DET)[+$('dt').value]+(bw?" Strictly pure black ink on pure white paper, no gray tones, no gradients, no soft shading.":" Grayscale only.")+" No skin, no mockup, no watermark.";}
+var BWDET=["Style: blackwork tattoo stencil flash, NOT a photograph. Bold clean black contour lines, shadows made only with solid black areas and simple hatching or dots, large readable shapes, no tiny details, generous spacing between elements, faces as stylized illustration. Easy to transfer and tattoo.","Blackwork tattoo illustration, clear black contours, shading with hatching, stippling and solid black fills, moderate detail.","Detailed blackwork illustration with fine line work, dense hatching and dotwork shading, still an illustration and not photographic."];
+var DET=["Style: professional tattoo stencil flash sheet, NOT a photograph. Bold, clean, continuous black contour lines of even weight, simplified shapes, only three tones (black, one mid gray wash, white), large readable shadow areas, no fine textures, no skin pores, no film grain, no tiny details, generous spacing between elements, faces drawn as stylized illustration. Easy for a tattoo artist to transfer and tattoo.","Tattoo flash illustration with clear contour lines, smooth shading in at most four gray tones, moderate detail, no photographic texture and no skin pores.","Detailed tattoo illustration with fine linework and smooth gradients, still drawn as an illustration and not photographic."];
+var BGS=["billowing clouds and soft rays of light","drifting smoke and mist","ornate filigree and baroque ornaments","night city skyline with street lamps","old church and cemetery at dusk","roses and thorny vines framing the motif","deep dark gradient vignette","lowrider car show street scene","desert sunset with palm silhouettes","plain white background with no scenery"],lastBg=-1;
+var COMPS=["centered oval composition","diagonal flowing composition","symmetrical composition","tall vertical stacked composition","asymmetric composition with a strong focal point on the left","asymmetric composition with a strong focal point on the right","circular wreath-like composition","dynamic layered composition with depth"];
+var refs=[];
+function drawRefs(){$('rt').innerHTML='';refs.forEach(function(r,i){var t=new Image();t.src=r.url;t.onclick=function(){refs.splice(i,1);drawRefs()};$('rt').appendChild(t)});$('rn').textContent=refs.length?refs.length+' Foto(s) ausgewählt. Antippen entfernt ein Foto. Mit Fotos nutzt die App den Bearbeiten-Endpoint, das funktioniert nur mit gpt-image-Modellen.':''}
+function addRef(f){return new Promise(function(res){var im=new Image();im.onload=function(){var sc=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/jpeg',.5);c.toBlob(function(b){refs.push({file:new File([b],'ref'+refs.length+'.png',{type:'image/png'}),url:u});res()},'image/png')};im.onerror=function(){res()};im.src=URL.createObjectURL(f)})}
+$('ref').onchange=function(e){var fs=[].slice.call(e.target.files).slice(0,4-refs.length),p=Promise.resolve();fs.forEach(function(f){p=p.then(function(){return addRef(f)})});p.then(function(){drawRefs();$('ref').value=''})};
+function reqFor(body,k){
+ var ep=$('ep').value.trim();
+ if(refs.length){
+  if(/^dall-e/.test(body.model))return Promise.reject(new Error('Fotos funktionieren nur mit gpt-image-Modellen, nicht mit DALL·E.'));
+  var fd=new FormData();fd.append('model',body.model);fd.append('prompt',body.prompt);fd.append('size',body.size);fd.append('n','1');
+  refs.forEach(function(r){fd.append('image[]',r.file)});
+  return fetch(ep.replace('/generations','/edits'),{method:'POST',headers:{'Authorization':'Bearer '+k},body:fd})}
+ return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify(body)})}
+var gal=[],cur=-1;
+function show(i){
+ cur=i;var g=gal[i];$('view').innerHTML='';var im=new Image();im.src=g.src;$('view').appendChild(im);
+ $('save').classList.remove('hide');
+ $('th').innerHTML='';gal.forEach(function(x,j){var t=new Image();t.src=x.src;if(j===i)t.className='on';t.onclick=function(){show(j)};$('th').appendChild(t)})}
+function b64file(b64,name){
+ var bin=atob(b64),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+ return new File([a],name,{type:'image/png'})}
+$('gen').onclick=function(){
+ var k=$('key').value.replace(/[^\x21-\x7e]/g,'');
+ if(!$('kw').value.trim()){$('st').textContent='Bitte Stichworte eingeben.';$('kw').focus();return}
+ if(!k){$('st').textContent='Bitte zuerst unter „Einstellungen“ den API-Schlüssel eintragen.';$('key').closest('details').open=true;return}
+ var p=buildPrompt();$('pr').value=p;
+ var model=$('mdl').value.trim(),size=$('body').selectedOptions[0].dataset.s;
+ var body={model:model,prompt:$('pr').value,size:size,n:1};
+ if(/^dall-e/.test(model)){body.response_format='b64_json';if(model==='dall-e-3')body.size=size==='1024x1536'?'1024x1792':'1024x1024'}
+ $('gen').disabled=true;$('st').textContent='Bild wird erzeugt, das kann bis zu einer Minute dauern…';
+ reqFor(body,k)
+ .then(function(r){return r.json()}).then(function(j){
+  var d=j.data&&j.data[0];if(!d)throw new Error(JSON.stringify(j.error||j));
+  if(!d.b64_json)throw new Error('Der Anbieter liefert keine Bilddaten.');
+  gal.push({src:'data:image/png;base64,'+d.b64_json,file:b64file(d.b64_json,'chicano-tattoo-'+Date.now()+'.png')});
+  show(gal.length-1);$('st').textContent='Fertig.';$('sn').textContent=''})
+ .catch(function(e){$('st').textContent='Fehlgeschlagen: '+e.message+(/load failed|failed to fetch/i.test(e.message)?'. Verbindung nicht zustande gekommen. Prüfe Inhaltsblocker, VPN und den Endpoint.':'')})
+ .then(function(){$('gen').disabled=false})};
+$('save').onclick=function(){
+ var g=gal[cur];if(!g)return;
+ if(navigator.canShare&&navigator.canShare({files:[g.file]})){
+  navigator.share({files:[g.file]}).catch(function(e){if(e.name!=='AbortError')$('sn').textContent='Teilen nicht möglich: '+e.message})
+ }else{$('sn').textContent='Dein Browser kann das Bild nicht direkt teilen. Halte das Bild gedrückt und wähle „Zu Fotos hinzufügen“.'}};
+$('tst').onclick=function(){
+ var k=$('key').value.replace(/[^\x21-\x7e]/g,''),o=$('st');o.textContent='Teste Verbindung…';
+ fetch('https://api.openai.com/v1/models',{headers:{'Authorization':'Bearer '+k}}).then(function(r){
+  o.textContent=r.status==200?'Verbindung und Schlüssel in Ordnung.':r.status==401?'Schlüssel ungültig oder unvollständig ('+k.length+' Zeichen).':'Antwort '+r.status+'.'})
+ .catch(function(e){o.textContent='Keine Verbindung: '+e.message})};
+</script></body></html>
